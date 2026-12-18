@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starfall Skirmish — a dueling card game</title>
+<link rel="stylesheet" href="css/table.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="backdrop"></div>
+    <canvas id="sparkles" width="1280" height="800"></canvas>
+
+    <!-- Opponent strip -->
+    <header id="foe-strip" class="hero-strip">
+      <div class="portrait foe-portrait" id="foe-portrait" title="Madame Vex"></div>
+      <div class="hero-meta">
+        <div class="hero-name">Madame Vex <span class="hero-title">the Clockwork Duelist</span></div>
+        <div class="hp-row">
+          <div class="hp-bar"><div class="hp-fill foe-fill" id="foe-hp-fill"></div></div>
+          <div class="hp-num" id="foe-hp">30</div>
+        </div>
+        <div class="energy-row" id="foe-energy"></div>
+      </div>
+      <div id="foe-hand" aria-label="Opponent hand"></div>
+      <div class="pile-box">
+        <div class="pile deck-pile" id="foe-deck"><span class="pile-count" id="foe-deck-count">26</span></div>
+        <div class="pile-label">Vex's deck</div>
+      </div>
+    </header>
+
+    <!-- Battlefield -->
+    <main id="table">
+      <div id="foe-board" class="board-row" aria-label="Opponent creatures"></div>
+      <div id="midline">
+        <div id="turn-banner">Your turn</div>
+        <div id="round-chip">Round 1</div>
+      </div>
+      <div id="player-board" class="board-row" aria-label="Your creatures"></div>
+    </main>
+
+    <!-- Player strip -->
+    <footer id="player-strip" class="hero-strip">
+      <div class="portrait player-portrait" id="player-portrait" title="You"></div>
+      <div class="hero-meta">
+        <div class="hero-name">You <span class="hero-title">the Wandering Duelist</span></div>
+        <div class="hp-row">
+          <div class="hp-bar"><div class="hp-fill player-fill" id="player-hp-fill"></div></div>
+          <div class="hp-num" id="player-hp">30</div>
+        </div>
+        <div class="energy-row" id="player-energy"></div>
+      </div>
+      <div id="player-hand" aria-label="Your hand"></div>
+      <div class="side-controls">
+        <div class="pile-box small">
+          <div class="pile deck-pile" id="player-deck"><span class="pile-count" id="player-deck-count">26</span></div>
+          <div class="pile-label">Your deck</div>
+        </div>
+        <button id="end-turn" type="button">End Turn <span class="key-hint">Space</span></button>
+        <div class="mini-buttons">
+          <button id="help-btn" type="button" title="How to play (H)">? Help</button>
+          <button id="mute-btn" type="button" title="Sound on/off (M)">♪ Sound</button>
+        </div>
+      </div>
+    </footer>
+
+    <aside id="log" aria-label="Battle log"></aside>
+    <div id="floaters"></div>
+    <div id="toast"></div>
+
+    <!-- Title screen -->
+    <section id="title-screen" class="overlay">
+      <div class="title-cards" id="title-cards"></div>
+      <div class="title-panel">
+        <div class="title-kicker">A DUEL OF FOUR SUITS</div>
+        <h1 id="game-title">Starfall<br>Skirmish</h1>
+        <p class="title-blurb">Summon Ember, Tide, Thorn and Star creatures, bend the
+          turn with spells, and bring Madame Vex's lanterns down to zero
+          before she snuffs yours.</p>
+        <div class="difficulty-row" role="group" aria-label="Difficulty">
+          <button type="button" class="diff-btn" data-diff="novice">Novice<small>Vex at 26 HP</small></button>
+          <button type="button" class="diff-btn selected" data-diff="adept">Adept<small>Vex at 30 HP</small></button>
+          <button type="button" class="diff-btn" data-diff="master">Master<small>Vex at 34 HP, sharper</small></button>
+        </div>
+        <button id="start-btn" type="button">⚔&nbsp; Begin the Duel</button>
+        <div class="title-controls">Mouse: click a glowing card, then a target &nbsp;·&nbsp;
+          Keys 1–7 play cards &nbsp;·&nbsp; Space ends turn &nbsp;·&nbsp; H help</div>
+      </div>
+    </section>
+
+    <!-- Help -->
+    <section id="help-screen" class="overlay hidden">
+      <div class="sheet">
+        <h2>How to play</h2>
+        <ul>
+          <li><b>Goal:</b> reduce Madame Vex from 30 HP to 0. If your HP hits 0, you lose.</li>
+          <li><b>Energy:</b> you gain a crystal each round (up to 6) and refill every turn.
+            Cards cost the gem in their top-left corner.</li>
+          <li><b>Creatures</b> enter your row (max 4). Most wait a turn before attacking;
+            <b>Swift</b> creatures strike at once.</li>
+          <li><b>Attack:</b> click a ready creature (gold ring), then an enemy creature
+            or Vex herself. Creatures deal their ⚔ attack and take the defender's back.</li>
+          <li><b>Guard</b> creatures must be attacked before anything behind them.</li>
+          <li><b>Venom</b> creatures deal +2 damage when they hit a hero.</li>
+          <li><b>Spells</b> resolve at once; targeted ones ask you to pick a target.</li>
+          <li>Draw a card each turn. An empty deck bites: fatigue damage grows each draw.</li>
+        </ul>
+        <button id="help-close" type="button">Back to the duel</button>
+      </div>
+    </section>
+
+    <!-- Win / loss -->
+    <section id="end-screen" class="overlay hidden">
+      <div class="sheet end-sheet">
+        <div id="end-kicker">THE DUEL IS DONE</div>
+        <h2 id="end-title">Victory!</h2>
+        <p id="end-text"></p>
+        <div id="end-stats"></div>
+        <button id="again-btn" type="button">Duel again</button>
+        <button id="menu-btn" type="button" class="ghost-btn">Change difficulty</button>
+      </div>
+    </section>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
